@@ -32,9 +32,9 @@ if (length < 1 || length > 140 || LINE.trim().length === 0) {
 
 // Write exactly LINE — no trailing newline, so the file holds 63 chars
 // (63 code points, the way the gate counts) and nothing else. Then read it
-// back and refuse to finish unless the file is byte-identical to LINE and
-// still inside the 1-140 gate, so a run that wrote anything else fails
-// loudly instead of passing a bad entry.
+// back and refuse to finish unless the file is byte-identical to LINE,
+// holds exactly one line, and still inside the 1-140 gate, so a run that
+// wrote anything else fails loudly instead of passing a bad entry.
 const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(dir, { recursive: true });
 const target = join(dir, "entry.txt");
@@ -42,6 +42,9 @@ writeFileSync(target, LINE, "utf-8");
 const written = readFileSync(target, "utf-8");
 if (written !== LINE) {
   throw new Error("entry.txt does not match the line exactly");
+}
+if (written.includes("\n") || written.includes("\r")) {
+  throw new Error("entry.txt must hold exactly one line");
 }
 const writtenLength = [...written].length;
 if (writtenLength < 1 || writtenLength > 140) {
